@@ -395,11 +395,88 @@ body.am-open .chat-fab,body.am-open .chat.open,body.am-open .mbar{visibility:hid
 }
 .fig.big .plate{font-size:.85rem;padding:6px 16px;bottom:5%}
 
+
+/* v6: unclipped hero tiles + first-screen row + home starts at top */
+#home.home-top,.home-top{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden}
+.hero{overflow:visible}
+
+/* Tiles: contain the figurine, pad the top so hair never clips, no stretch */
+.hero .lineup, .lineup{
+  margin-top:12px;padding:0 0 14px;background:transparent;overflow:visible;
+}
+.lineup ul{
+  list-style:none;margin:0 auto;padding:0 16px;
+  display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;
+  gap:12px;max-width:1200px;
+}
+.lineup li{
+  flex:none;width:84px;aspect-ratio:1/1;margin:0;box-sizing:border-box;
+  background:#F3F4F6;border-radius:16px;
+  box-shadow:0 0 0 3px rgba(18,163,154,.45);
+  overflow:hidden;display:flex;align-items:flex-end;justify-content:center;
+  padding:10px 6px 2px;
+}
+.lineup img,
+.lineup ul li img{
+  width:100%;height:100%;max-width:100%;max-height:100%;
+  object-fit:contain!important;object-position:center top!important;
+  border-radius:0;background:transparent!important;
+  box-shadow:none!important;aspect-ratio:auto;display:block;
+}
+
+/* Compact the hero so the tile row fits on first load at 1280x720 / 1366x768 / 1440x900 */
+@media (min-width:901px){
+  .hero{padding:18px 0 0}
+  .hgrid{gap:28px;align-items:start}
+  .hero h1{font-size:clamp(2rem,3.3vw,2.8rem)}
+  .hero .lead{margin-bottom:.65em}
+  .hero .hbtns{margin:14px 0 12px}
+  .hero .checks{font-size:.9rem}
+  .snap{padding:16px 20px 14px}
+  .snap .h3{font-size:1.2rem;margin:0 0 .3em}
+  .snap .small{margin:0 0 .55em}
+  .snap label{margin:0 0 8px}
+  .snap input{padding:8px 10px;margin-top:4px}
+  .snap .two{gap:10px}
+  .snap .btn{margin-top:6px;padding:11px 18px}
+  .snap .fine{margin:6px 0 0}
+}
+@media (min-width:901px) and (max-height:800px){
+  .hero{padding:12px 0 0}
+  .hero .lineup, .lineup{margin-top:8px;padding-bottom:10px}
+  .lineup li{width:76px;padding:8px 5px 1px}
+  .snap{padding:12px 16px 10px}
+  .snap label{margin:0 0 6px}
+  .snap input{padding:7px 10px}
+  .hero h1{font-size:clamp(1.85rem,3vw,2.5rem)}
+  .hgrid{gap:24px}
+}
+
+/* Mobile: 4x2 tiles sit under the hero copy (before the form), heads unclipped */
+@media (max-width:900px){
+  .hero{display:flex;flex-direction:column;padding:16px 0 12px;overflow:visible}
+  .hero .wrap.hgrid{display:contents}
+  .hero .htext{order:1;padding:0 18px}
+  .hero .lineup{order:2;margin-top:14px;padding:0 0 8px}
+  .hero form.snap, .hero .snap{order:3;margin:18px 18px 28px;padding:20px 18px}
+  .lineup ul{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:10px 8px;max-width:360px;margin:0 auto;padding:0 16px;
+    flex-wrap:unset;
+  }
+  .lineup li{width:auto}
+  .hero h1{font-size:clamp(1.7rem,7vw,2.15rem)}
+  .hero .lead{font-size:.95rem;margin-bottom:.5em}
+  .hero .hbtns{margin:10px 0 8px}
+  .hero .eyebrow{margin-bottom:8px}
+}
+
 </style>
 </head>
 <body>
 
 <a class="skip" href="#main">Skip to content</a>
+<div id="home" class="home-top" tabindex="-1"></div>
 <div class="mock" role="note">Design mockup for amplifiedagents.ai · yellow tags mark items to confirm before launch</div>
 <header class="site"><div class="wrap nav" id="nav">
 <a class="brand" href="#home" aria-label="Amplified Agents home"><span class="mk"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 3.5 20h4l4.5-9.4L16.5 20h4L12 3Z" fill="#fff"/><path d="M12 14.2l-1.7 3.6h3.4L12 14.2Z" fill="#0E1A2B"/></svg></span><span>Amplified <b>Agents</b><small>Your AI marketing team</small></span></a>
@@ -409,7 +486,7 @@ body.am-open .chat-fab,body.am-open .chat.open,body.am-open .mbar{visibility:hid
 </div></header>
 
 <main id="main">
-<div class="view" data-view="home" id="home">
+<div class="view" data-view="home">
 <section class="hero dark"><div class="wrap hgrid">
  <div class="htext">
   <span class="eyebrow">Your in-house AI marketing team</span>
@@ -888,6 +965,14 @@ document.querySelectorAll('#team article.agent').forEach(function(c){
   });
 });
 
+
+if('scrollRestoration' in history) history.scrollRestoration='manual';
+function pinHomeScroll(){
+  var id=(location.hash||'#home').replace(/^#/,'').split('?')[0];
+  if(!id || id==='home') try{ window.scrollTo(0,0); }catch(e){}
+}
+pinHomeScroll();
+window.addEventListener('load', pinHomeScroll);
 (function(){
   var HOME=new Set(['','home','team','day','how','pk','snapshot','faq']);
   var PKG=new Set(['packages','packages-store','starter','professional','premium','compare','addons','packages-faq']);
@@ -932,6 +1017,7 @@ document.querySelectorAll('#team article.agent').forEach(function(c){
   }
   function route(){
     var id=hashId();
+    if(!id || id==='home') try{ window.scrollTo(0,0); }catch(e){}
     if(REDIR[id]){
       var dest=REDIR[id];
       if(dest!==id){
